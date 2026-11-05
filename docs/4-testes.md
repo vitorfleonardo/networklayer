@@ -26,7 +26,7 @@ Os testes citam ações; esta tabela traduz cada uma para o sistema em uso. `IF`
 
 | Ação | macOS | Windows | Linux |
 | --- | --- | --- | --- |
-| Ver IP | `ifconfig \| grep "inet 10.10"` | `ipconfig /all` | `ip -4 addr show` |
+| Ver IP | `ifconfig \| grep "inet 10.10"` | `ipconfig /all` | `ip -4 addr show` ou `ip a` (inclui IPv6) |
 | Ver gateway | `route -n get default \| grep gateway` | `ipconfig /all` | `ip route show default` |
 | Ver DNS | `scutil --dns \| grep nameserver` | `ipconfig /all` | `resolvectl dns` ou `cat /etc/resolv.conf` |
 | Renovar DHCP | Desconectar e reconectar o cabo, ou `sudo ipconfig set IF DHCP` | `ipconfig /release` e depois `ipconfig /renew` | Desconectar e reconectar o cabo, ou `nmcli device disconnect IF && nmcli device connect IF` |
@@ -116,7 +116,7 @@ O passo **d** é o que importa. Com uma regra que liberasse qualquer pacote para
 
 Na primeira conexão aparecem as quatro etapas. Numa renovação, o cliente já conhece o servidor e costuma enviar só DHCPREQUEST, respondido com DHCPACK; o livro observa que apenas essas duas são de fato necessárias nesse caso (Kurose, p. 514).
 
-Para acompanhar ao vivo, deixe `tail -f /var/log/dnsmasq.log` aberto na Pi enquanto renova o IP no host.
+Para acompanhar ao vivo, deixe `tail -f /var/log/dnsmasq.log` aberto na Pi enquanto renova o IP no host. Para as concessões, use `tail -f /var/db/dnsmasq.leases`. Para navegar pelo log inteiro, use `less /var/log/dnsmasq.log`.
 
 ## 5. DNAT da porta 80 para a 8080
 

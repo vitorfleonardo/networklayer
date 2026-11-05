@@ -35,6 +35,7 @@ Hardware: Raspberry Pi 3B+ e adaptador USB-Ethernet TP-Link.
 | pf | Sistema base | NAT, DNAT e filtro de pacotes |
 | pflog | Sistema base | Registro dos pacotes bloqueados com `log` |
 | dnsmasq | Pacote (`pkg install dnsmasq`) | Servidor DHCP da LAN |
+| nano | Pacote opcional (`pkg install nano`) | Editor de texto para ajustes na Pi |
 | sshd | Sistema base | Administração remota |
 | ntpd | Sistema base | Hora certa nos logs, já que a Pi não tem bateria |
 
