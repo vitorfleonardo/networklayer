@@ -96,7 +96,7 @@ Os nomes dependem da ordem de detecção USB, então repita essa conferência se
 pkg install -y dnsmasq
 ```
 
-O pf já faz parte do sistema base. O `dnsmasq` é a única aplicação instalada.
+O pf já faz parte do sistema base. O `dnsmasq` é a única aplicação obrigatória. O editor `nano` é opcional ([passo 13](#13-referência-de-comandos-na-pi)).
 
 **Resultado esperado:** `dnsmasq --version` mostra a versão instalada.
 
@@ -221,7 +221,7 @@ Edite o arquivo no projeto, copie com `scp` para `/tmp/` da Pi e instale com `in
 | `dnsmasq.conf` | `dnsmasq --test && service dnsmasq restart` |
 | `rc.conf` | `sh -n /etc/rc.conf && shutdown -r now` |
 
-Se precisar corrigir algo direto na Pi, use `ee /etc/pf.conf` (ou o caminho do arquivo) e traga a versão corrigida de volta ao projeto com `scp freebsd@IP_DA_PI:/etc/pf.conf .`, para o ZIP não ficar desatualizado.
+Se precisar corrigir algo direto na Pi, use `ee /etc/pf.conf` ou `nano /etc/pf.conf` (ou o caminho do arquivo) e traga a versão corrigida de volta ao projeto com `scp freebsd@IP_DA_PI:/etc/pf.conf .`, para o ZIP não ficar desatualizado.
 
 ## 12. Problemas comuns
 
@@ -246,3 +246,59 @@ reboot
 Se a Pi subir assim, reative um serviço por vez com `sysrc ..._enable="YES"`, reiniciando a cada um, para encontrar o responsável.
 
 **Desligar sempre com `shutdown -p now`** e esperar o sistema parar antes de tirar da tomada. Cortar a energia com o sistema ligado pode corromper o cartão.
+
+## 13. Referência de comandos na Pi
+
+Estes comandos complementam o roteiro acima. Rode-os como root, exceto `ls`, que também funciona com o usuário `freebsd`.
+
+### Ver arquivos e interfaces
+
+| Comando | Para quê |
+| --- | --- |
+| `ls` | Lista os arquivos da pasta atual |
+| `ifconfig` | Mostra todas as interfaces de uma vez: `lo0`, `ue0`, `ue1` e `pflog0` |
+
+### Editar arquivos com o nano
+
+O FreeBSD já traz o `ee`. Para usar o `nano`, instale o pacote:
+
+```sh
+pkg install nano
+```
+
+O `pkg` pede confirmação antes de instalar. Com `pkg install -y nano`, ele instala sem perguntar. Depois, abra o arquivo pelo caminho completo:
+
+```sh
+nano /usr/local/etc/dnsmasq.conf
+nano /etc/pf.conf
+```
+
+O `dnsmasq` lê `/usr/local/etc/dnsmasq.conf`. Um arquivo em `/etc/dnsmasq.conf` é ignorado.
+
+Se o `nano` travar, ele pode gravar o conteúdo em um arquivo `.save`, como `/usr/local/etc/dnsmasq.conf.save`. Abra o arquivo original e confira se a alteração foi salva. Depois, apague o `.save`.
+
+Toda alteração feita na Pi precisa voltar ao projeto, como explica o [passo 11](#11-mudar-um-arquivo-depois).
+
+### Controlar o dnsmasq
+
+| Comando | O que faz |
+| --- | --- |
+| `service dnsmasq stop` | Para o serviço. Enquanto ele estiver parado, a LAN não recebe nem renova concessões |
+| `service dnsmasq start` | Inicia o serviço |
+| `service dnsmasq reload` | Valida a configuração, para o serviço e o inicia de novo |
+
+Para aplicar uma alteração, o comando do roteiro continua sendo `dnsmasq --test && service dnsmasq restart`.
+
+### Acompanhar concessões e registros
+
+| Comando | Para quê |
+| --- | --- |
+| `tail -f /var/db/dnsmasq.leases` | Acompanha as concessões. O `dnsmasq` reescreve o arquivo, então as linhas podem se repetir na tela. `Ctrl+C` encerra |
+| `less /var/log/dnsmasq.log` | Navega pelo log inteiro. As setas movem o texto e `q` encerra |
+
+### Reiniciar e parar o sistema
+
+| Comando | O que faz |
+| --- | --- |
+| `reboot` | Reinicia a Pi. No uso normal, prefira `shutdown -r now` |
+| `shutdown -h now` | Para o sistema, sem desligar a máquina. Para tirar da tomada, prefira `shutdown -p now` |
